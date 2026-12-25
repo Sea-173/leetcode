@@ -1,6 +1,7 @@
 """
 给你一个整数数组 nums 和一个整数 k ，请你返回其中出现频率前 k 高的元素。你可以按 任意顺序 返回答案。
 """
+from collections import defaultdict
 
 """
 思路总结
@@ -64,8 +65,56 @@ class Solution:
             else:
                 siftDown(heap, key, value)
         return [heap[i][0] for i in range(k)]
-        # return heap
-    
+
+    def topKFrequent2(self, nums: List[int], k: int) -> List[int]:
+        frequents = defaultdict(int)
+        for n in nums:
+            frequents[n] += 1
+
+        heap = []
+
+        def siftUp(heap, cur_value, cur_frequent):
+            heap.append([cur_value, cur_frequent])
+            child = len(heap)-1
+            parent = (child-1) // 2
+            while parent >= 0:
+                if heap[parent][1] > heap[child][1]:
+                    heap[parent], heap[child] = heap[child], heap[parent]
+                    child = parent
+                    parent = (child-1) // 2
+                else:
+                    break
+            return
+
+        def siftDown(heap, cur_value, cur_frequent):
+            if heap[0][1] >= cur_frequent:
+                return
+            else:
+                heap[0] = [cur_value, cur_frequent]
+
+            parent = 0
+            while True:
+                child = parent * 2 + 1
+                if child >= len(heap):
+                    break
+
+                if child + 1 < len(heap) and heap[child][1] > heap[child+1][1]:
+                    child += 1
+
+                if heap[parent][1] < heap[child][1]:
+                    break
+                else:
+                    heap[parent], heap[child] = heap[child], heap[parent]
+                    parent = child
+            return
+
+        for value, frequent in frequents.items():
+            if len(heap) < k:
+                siftUp(heap, value, frequent)
+            else:
+                siftDown(heap, value, frequent)
+        return [heap[i][0] for i in range(k)]
+
 s = Solution()
 nums = [5,2,5,3,5,3,1,1,3]
 k = 2
